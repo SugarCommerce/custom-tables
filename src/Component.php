@@ -300,11 +300,83 @@ final class Component {
 	 * @since 1.0.0
 	 */
 	public static function outdated( string $class ): bool {
+		$versions = self::versions( $class );
+
+		return null !== $versions && ! version_compare( $versions['stored'], $versions['class'], '>=' );
+	}
+
+	/**
+	 * Whether a table is installed, at a version older than its class's:
+	 * {@see self::outdated()}, less the table that was never made.
+	 *
+	 * @param string $class The table class.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function behind( string $class ): bool {
+		$versions = self::versions( $class );
+
+		return null !== $versions && '' !== $versions['stored'] && ! version_compare( $versions['stored'], $versions['class'], '>=' );
+	}
+
+	/**
+	 * Bring the tables that are installed and behind up to date, now.
+	 *
+	 * BerlinDB's own check, which it runs on `admin_init`, under its own
+	 * lock: asked for here so that it need not wait for somebody to open
+	 * the admin. A table never installed is left for {@see Installer}.
+	 *
+	 * @return array{upgraded: array<int, string>, behind: bool} The tables
+	 *               brought up to date, and whether any is still behind --
+	 *               another request holds the lock, or the change failed.
+	 * @since 1.0.0
+	 */
+	public function upgrade(): array {
+		$upgraded = [];
+		$behind   = false;
+
+		foreach ( $this->tables as $key => $class ) {
+			if ( ! self::behind( $class ) ) {
+				continue;
+			}
+
+			$table = $this->build( $key );
+
+			if ( null !== $table ) {
+				$table->maybe_upgrade();
+			}
+
+			if ( self::behind( $class ) ) {
+				$behind = true;
+			} elseif ( null !== $table ) {
+				$upgraded[] = (string) $table->table_name;
+			}
+		}
+
+		return [
+			'upgraded' => $upgraded,
+			'behind'   => $behind,
+		];
+	}
+
+	/**
+	 * The version stored for a table and its class's, read as BerlinDB
+	 * reads them, from the class's defaults.
+	 *
+	 * @param string $class The table class.
+	 *
+	 * @return array{stored: string, class: string}|null Null for a table
+	 *                                                    BerlinDB would not
+	 *                                                    upgrade.
+	 * @since 1.0.0
+	 */
+	private static function versions( string $class ): ?array {
 		$defaults = ( new \ReflectionClass( $class ) )->getDefaultProperties();
 		$named    = self::named( $defaults );
 
 		if ( '' === $named || ! empty( $defaults['temporary'] ) || false === ( $defaults['auto_install'] ?? true ) ) {
-			return false;
+			return null;
 		}
 
 		$key = sanitize_key( (string) ( $defaults['db_global'] ?? 'wpdb' ) ) . '_' . $named . '_version';
@@ -313,7 +385,10 @@ final class Component {
 			? get_option( $key, '' )
 			: get_network_option( get_main_network_id(), $key, '' );
 
-		return ! version_compare( (string) $stored, (string) ( $defaults['version'] ?? '' ), '>=' );
+		return [
+			'stored' => (string) $stored,
+			'class'  => (string) ( $defaults['version'] ?? '' ),
+		];
 	}
 
 	/**

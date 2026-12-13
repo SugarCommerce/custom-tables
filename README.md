@@ -143,6 +143,12 @@ never hear each other.
 runs before `plugins_loaded`), installs whatever is missing, and fires
 `{prefix}_activated`. BerlinDB only compares version numbers, so a table
 dropped while its version option stayed reads as current for ever.
+`installer->upgrade( $version )`, called as the plugin loads, brings
+installed tables up to date on the first request after a release instead of
+the first one in the admin -- a plugin that updated itself overnight is
+otherwise writing rows its tables refuse. One autoloaded option
+(`{prefix}_schema_release`) while the release is the one last seen; kept only
+once nothing is behind.
 `installer->init()` hooks `maybe_repair()` to `admin_init` after BerlinDB's
 own upgrade: at most once an hour it looks for each table, forgets the
 version of any that is gone, and recreates it. `installer->tables_installed()`

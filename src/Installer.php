@@ -183,6 +183,60 @@ final class Installer {
 	}
 
 	/**
+	 * Bring installed tables up to date on whatever request comes first
+	 * after a release, not the first one in the admin.
+	 *
+	 * BerlinDB upgrades on `admin_init`. A plugin updated by itself
+	 * overnight is then running new code against old tables until somebody
+	 * opens the admin: a row with a column the table does not have yet is
+	 * refused whole, and for a plugin that counts what it records, nothing
+	 * is counted. Call this as the plugin loads, with its version.
+	 *
+	 * Costs one autoloaded option while the release is the one last seen.
+	 * When it changes, each table's stored version is compared with its
+	 * class's -- nothing is built that is current -- and the release is
+	 * kept only once nothing is behind, so a change that failed, or that
+	 * another request is making, is looked at again on the next.
+	 *
+	 * @param string $release The plugin's version. Empty looks every time.
+	 *
+	 * @return array<int, string> The tables brought up to date.
+	 * @since 1.0.0
+	 */
+	public function upgrade( string $release = '' ): array {
+		$key = $this->release_option();
+
+		if ( '' !== $release && get_option( $key, '' ) === $release ) {
+			return [];
+		}
+
+		$upgraded = [];
+		$behind   = false;
+
+		foreach ( $this->components->all() as $component ) {
+			$result   = $component->upgrade();
+			$upgraded = [ ...$upgraded, ...$result['upgraded'] ];
+			$behind   = $behind || $result['behind'];
+		}
+
+		if ( '' !== $release && ! $behind ) {
+			update_option( $key, $release, true );
+		}
+
+		return $upgraded;
+	}
+
+	/**
+	 * The option the release last looked at is kept in.
+	 *
+	 * @return string `{prefix}_schema_release`.
+	 * @since 1.0.0
+	 */
+	public function release_option(): string {
+		return $this->components->hook( 'schema_release' );
+	}
+
+	/**
 	 * Install anything missing.
 	 *
 	 * @return array<int, string> The tables created, for logging or tests.

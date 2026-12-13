@@ -188,6 +188,84 @@ final class InstallerTest extends TestCase {
 	}
 
 	/**
+	 * A release with a table change is applied on the first request there
+	 * is, admin or not, and looked for once a release.
+	 *
+	 * @return void
+	 */
+	public function test_an_installed_table_is_upgraded_on_any_request_once_a_release(): void {
+		global $wpdb;
+
+		$installer = acme_components()->installer;
+		$name      = acme_get_component( 'event' )->table->table_name;
+		$columns   = static fn(): array => (array) $wpdb->get_col( "SHOW COLUMNS FROM `{$name}`" );
+		$current   = (string) ( new \ReflectionClass( Events::class ) )->getDefaultProperties()['version'];
+
+		$older = static function () use ( $wpdb, $name ): void {
+			$wpdb->query( "ALTER TABLE `{$name}` DROP COLUMN `error`" );
+			update_option( 'wpdb_acme_events_version', '0' );
+		};
+
+		$this->with_real_ddl(
+			function () use ( $wpdb, $installer, $name, $columns, $current, $older ): void {
+				try {
+					// A table change commits whatever a test before this one
+					// had written, so the start is set, not assumed.
+					update_option( 'wpdb_acme_events_version', $current );
+					delete_transient( 'wpdb_acme_events_version_upgrade_lock' );
+					delete_option( $installer->release_option() );
+
+					// Nothing behind: nothing done, and the release is noted.
+					$this->assertSame( [], $installer->upgrade( '1.0.0' ) );
+					$this->assertSame( '1.0.0', get_option( $installer->release_option() ) );
+
+					// The same release, whatever the tables: one option, no look.
+					$older();
+					$this->assertSame( [], $installer->upgrade( '1.0.0' ) );
+					$this->assertNotContains( 'error', $columns() );
+
+					// The next release looks, and upgrades.
+					$this->assertSame( [ $name ], $installer->upgrade( '1.1.0' ) );
+					$this->assertContains( 'error', $columns() );
+					$this->assertSame( '1.1.0', get_option( $installer->release_option() ) );
+
+					// One that another request is upgrading stays behind,
+					// and the release is not noted: the next request looks again.
+					$older();
+					set_transient( 'wpdb_acme_events_version_upgrade_lock', 1, 60 );
+
+					$this->assertSame( [], $installer->upgrade( '1.2.0' ) );
+					$this->assertSame( '1.1.0', get_option( $installer->release_option() ) );
+
+					delete_transient( 'wpdb_acme_events_version_upgrade_lock' );
+
+					$this->assertSame( [ $name ], $installer->upgrade( '1.2.0' ) );
+					$this->assertSame( '1.2.0', get_option( $installer->release_option() ) );
+
+					// A table never installed is not this method's to make.
+					delete_option( 'wpdb_acme_events_version' );
+
+					$this->assertFalse( Component::behind( Events::class ) );
+					$this->assertTrue( Component::outdated( Events::class ) );
+					$this->assertSame( [], $installer->upgrade() );
+				} finally {
+					if ( ! in_array( 'error', $columns(), true ) ) {
+						$wpdb->query( "ALTER TABLE `{$name}` ADD COLUMN `error` text NOT NULL AFTER `attempts`" );
+					}
+
+					update_option( 'wpdb_acme_events_version', $current );
+					delete_transient( 'wpdb_acme_events_version_upgrade_lock' );
+					delete_option( $installer->release_option() );
+
+					// And kept: the last table change ended the transaction
+					// the test would have been rolled back with.
+					$wpdb->query( 'COMMIT' );
+				}
+			}
+		);
+	}
+
+	/**
 	 * The check runs at most once an hour.
 	 *
 	 * @return void
