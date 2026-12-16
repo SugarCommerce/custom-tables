@@ -115,4 +115,28 @@ abstract class TestCase extends WP_UnitTestCase {
 
 		return $sql;
 	}
+
+	/**
+	 * What a callback returns while every SELECT fails, as one does when the
+	 * connection drops or a table is locked.
+	 *
+	 * @param callable $callback What to run.
+	 *
+	 * @return mixed
+	 */
+	protected static function failing_reads( callable $callback ): mixed {
+		global $wpdb;
+
+		$break      = static fn( string $query ): string => str_starts_with( ltrim( $query ), 'SELECT' ) ? 'SELECT no_such_column FROM no_such_table' : $query;
+		$suppressed = $wpdb->suppress_errors( true );
+
+		add_filter( 'query', $break );
+
+		try {
+			return $callback();
+		} finally {
+			remove_filter( 'query', $break );
+			$wpdb->suppress_errors( $suppressed );
+		}
+	}
 }

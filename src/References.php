@@ -379,6 +379,12 @@ final class References {
 		);
 		// phpcs:enable
 
+		// A read that failed says nothing about the ids. Kept, "none" would
+		// outlive it, and an object would be made a second time at the service.
+		if ( '' !== (string) $wpdb->last_error ) {
+			return;
+		}
+
 		foreach ( (array) $rows as $row ) {
 			$ids[ (int) $row['object_id'] ][] = [
 				'service'  => (string) $row['service'],

@@ -252,6 +252,16 @@ final class ReferencesTest extends TestCase {
 		$this->assertSame( 0, $wpdb->num_queries - $before, 'Nothing read again.' );
 	}
 
+	public function test_a_read_that_failed_is_not_kept_as_no_ids(): void {
+		$refs = $this->refs();
+
+		$refs->set( 'customer', 5, 'stripe', 'customer', 'cus_5', 'live' );
+		wp_cache_flush();
+
+		$this->assertSame( '', self::failing_reads( static fn(): string => $refs->get( 'customer', 5, 'stripe', 'customer' ) ) );
+		$this->assertSame( 'cus_5', $refs->get( 'customer', 5, 'stripe', 'customer' ), 'Kept as none, the customer would be made again at Stripe.' );
+	}
+
 	public function test_nothing_is_written_for_nothing(): void {
 		$refs = $this->refs();
 
