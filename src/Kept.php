@@ -166,10 +166,13 @@ final class Kept {
 
 		$this->load();
 
-		$piece = $this->pieces[ $key ] ?? null;
+		// Read once, before building: another request may move it meanwhile,
+		// and what is built now is from before that.
+		$generation = $this->generation();
+		$piece      = $this->pieces[ $key ] ?? null;
 
 		if ( null === $piece && wp_using_ext_object_cache() ) {
-			$found = wp_cache_get( $this->generation() . ':' . $key, $this->name );
+			$found = wp_cache_get( $generation . ':' . $key, $this->name );
 			$piece = is_array( $found ) && array_key_exists( 'value', $found ) ? $found : null;
 		}
 
@@ -201,7 +204,7 @@ final class Kept {
 		$this->pieces[ $key ] = $piece;
 
 		if ( wp_using_ext_object_cache() ) {
-			wp_cache_set( $this->generation() . ':' . $key, $piece, $this->name, max( 1, $expires - $now ) );
+			wp_cache_set( $generation . ':' . $key, $piece, $this->name, max( 1, $expires - $now ) );
 
 			return $value;
 		}

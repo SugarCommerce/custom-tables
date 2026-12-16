@@ -236,6 +236,38 @@ final class KeptTest extends TestCase {
 	}
 
 	/**
+	 * With a persistent object cache too: a piece worked out while another
+	 * request moved the generation is kept under the one it was read in,
+	 * which nothing asks for again.
+	 *
+	 * @return void
+	 */
+	public function test_a_piece_built_across_anothers_change_is_not_kept_in_the_object_cache(): void {
+		$external = wp_using_ext_object_cache( true );
+
+		try {
+			$kept = new Kept( 'acme_kept' );
+
+			$kept->remember(
+				'menu',
+				static function (): string {
+					// The other request ends while this one builds.
+					update_option( 'acme_kept_generation', 'moved', true );
+
+					return 'old';
+				}
+			);
+			$this->next_request( $kept );
+
+			$this->assertSame( 'new', $kept->remember( 'menu', $this->builder( 'menu', 'new' ) ) );
+			$this->next_request( $kept );
+			$this->assertSame( 'new', $kept->remember( 'menu', $this->builder( 'menu', 'newer' ) ), 'Then kept.' );
+		} finally {
+			wp_using_ext_object_cache( (bool) $external );
+		}
+	}
+
+	/**
 	 * Two requests' pieces both kept, and the row bounded.
 	 *
 	 * @return void
