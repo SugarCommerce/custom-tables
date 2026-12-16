@@ -236,8 +236,9 @@ five hundred queries. A lookup that finds nothing -- `get_item()` or
 `get_item_by()` on any column -- is now remembered for the rest of the
 request, in a non-persistent group (`sugarcommerce_data_absent`) keyed on
 the table's `last_changed`. Every write through BerlinDB moves that stamp,
-an insert included, and so does `forget_items()`; the miss is then never
-consulted again. A read that failed with a database error is not
+an insert included, and so do `forget_items()` and an insert the database
+refused (another request wrote the row first, so look again and it is
+there); the miss is then never consulted again. A read that failed with a database error is not
 remembered, and nothing remembered is trusted while
 `wp_suspend_cache_addition()` or cache invalidation is suspended.
 

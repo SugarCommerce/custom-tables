@@ -152,7 +152,18 @@ class Query extends Base {
 			}
 		}
 
-		return parent::add_item( $data );
+		$id = parent::add_item( $data );
+
+		// Refused, most often by a unique index: another request wrote the
+		// row since this one looked. Its write moved the table's change
+		// stamp in its own memory, not here, so what this request read
+		// before -- the row as not there (Lookups), a list without it --
+		// is let go, and the caller can look again.
+		if ( false === $id && empty( $GLOBALS['_wp_suspend_cache_invalidation'] ) ) {
+			wp_cache_set_last_changed( $this->cache_group );
+		}
+
+		return $id;
 	}
 
 	/**

@@ -26,8 +26,9 @@ defined( 'ABSPATH' ) || exit;
  * cached column that finds nothing is remembered for the rest of the
  * request (a non-persistent group), under the table's change stamp: any
  * write to the table through BerlinDB -- an insert above all -- moves the
- * stamp, and the miss is never consulted again. A lookup that failed with
- * a database error is not remembered.
+ * stamp, and the miss is never consulted again. So does an insert the
+ * database refused, since the row is then there from another request. A
+ * lookup that failed with a database error is not remembered.
  *
  * **Many at once.** get_items_by_id() reads every row not cached yet in
  * one `IN ()` query -- with their meta, where the table has some -- and

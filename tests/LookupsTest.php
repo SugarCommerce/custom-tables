@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Data\Tests;
 
+use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;
 
 /**
@@ -92,6 +93,34 @@ final class LookupsTest extends TestCase {
 
 		$this->assertIsObject( $row );
 		$this->assertSame( 'arrived', $row->name );
+	}
+
+	/**
+	 * A row another request wrote between the look and the insert is there
+	 * when it is looked for again: the insert the database refused forgets
+	 * the miss, and the lists read before it.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_insert_forgets_the_miss(): void {
+		global $wpdb;
+
+		$query = new Event();
+
+		$this->assertFalse( $query->get_item_by( 'event_ref', 'evt_beside' ) );
+		$this->assertSame( [], ( new Event() )->query( [ 'event_ref' => 'evt_beside' ] ) );
+
+		// The other request: its write moves the stamp in its own memory,
+		// not in this one's.
+		$wpdb->insert( $query->get_table_name(), [ 'event_ref' => 'evt_beside' ] );
+
+		$this->assertNull( $query->claim( [ 'event_ref' => 'evt_beside' ] ), 'Refused by the unique index.' );
+
+		$row = $query->get_item_by( 'event_ref', 'evt_beside' );
+
+		$this->assertIsObject( $row, 'The other request\'s row.' );
+		$this->assertSame( 'evt_beside', $row->event_ref );
+		$this->assertCount( 1, ( new Event() )->query( [ 'event_ref' => 'evt_beside' ] ) );
 	}
 
 	/**
