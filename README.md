@@ -489,6 +489,9 @@ $rows = $wpdb->get_results(
 An empty list is `NULL`: `IN ( NULL )` runs and matches no row, where `IN ()` is a MySQL error. `NOT IN ( NULL )`
 matches no row either -- not "nothing ruled out" -- so leave a `NOT IN` with an empty list out of the query.
 
+`Sql::quoted( [ 'succeeded', 'pending' ] )` is the words themselves, quoted and escaped, for a list the code holds and a
+piece of SQL several queries share. What a visitor sent goes through `in()` and `prepare()`.
+
 ## One request at a time
 
 "Is there one already? Then add one" and "what is the next number? Then take it" go wrong when two requests do them

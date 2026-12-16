@@ -61,4 +61,25 @@ final class Sql {
 
 		return array() === $values ? 'NULL' : implode( ', ', array_fill( 0, count( $values ), $type ) );
 	}
+
+	/**
+	 * A list of words, quoted and escaped for `IN ( … )`: `'paid', 'sent'`.
+	 *
+	 * For a list the code holds itself -- an order's statuses -- in a piece
+	 * of SQL shared by several queries, where a run of placeholders would
+	 * have every one of them hand the same words to prepare(). Anything a
+	 * visitor sent goes through {@see self::in()} and prepare() instead.
+	 *
+	 * A `%` in a word comes out as $wpdb's own stand-in for one, so the
+	 * piece can go into a prepare(). An empty list is `NULL`, as in().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<scalar> $values The words.
+	 *
+	 * @return string
+	 */
+	public static function quoted( array $values ): string {
+		return array() === $values ? 'NULL' : "'" . implode( "', '", array_map( static fn( mixed $value ): string => (string) esc_sql( (string) $value ), $values ) ) . "'";
+	}
 }

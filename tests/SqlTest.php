@@ -62,4 +62,26 @@ final class SqlTest extends TestCase {
 
 		Sql::in( [ 1 ], '1); DROP TABLE x; --' );
 	}
+
+	/**
+	 * Words the code holds, quoted; what is in them cannot end the quote.
+	 */
+	public function test_words_are_quoted(): void {
+		global $wpdb;
+
+		$this->assertSame( "'succeeded', 'pending'", Sql::quoted( [ 'succeeded', 'pending' ] ) );
+		$this->assertSame( "'4'", Sql::quoted( [ 'key' => 4 ] ) );
+		$this->assertSame( 'NULL', Sql::quoted( [] ) );
+
+		$words = [ "it's", 'a\\', '100%', '%d' ];
+
+		foreach ( $words as $word ) {
+			// Into a prepare() of its own, as a shared piece of SQL goes.
+			$sql = $wpdb->prepare( 'SELECT %s IN ( ' . Sql::quoted( $words ) . ' )', $word ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The test is the query.
+
+			$this->assertSame( '1', $wpdb->get_var( $sql ), $word ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above.
+		}
+
+		$this->assertSame( '0', $wpdb->get_var( 'SELECT \'x\' IN ( ' . Sql::quoted( $words ) . ' )' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- As above.
+	}
 }
