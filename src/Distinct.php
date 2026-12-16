@@ -199,7 +199,10 @@ final class Distinct {
 		$found  = (array) $wpdb->get_col( $wpdb->prepare( $query, $values ) );
 		$values = array_values( array_filter( array_map( 'strval', $found ) ) );
 
-		$this->keep( $key, $values, time() );
+		// A read that failed is not a list: it is worked out again next time.
+		if ( '' === (string) $wpdb->last_error ) {
+			$this->keep( $key, $values, time() );
+		}
 
 		return $values;
 	}

@@ -377,6 +377,21 @@ final class DistinctTest extends TestCase {
 	}
 
 	/**
+	 * A read that failed is not kept: the list is worked out on the next
+	 * one, not shown empty until it is old.
+	 *
+	 * @return void
+	 */
+	public function test_a_read_that_failed_is_not_kept(): void {
+		$this->unseen( 'GBP' );
+
+		$kept = $this->currencies();
+
+		$this->assertSame( [], self::failing_reads( static fn(): array => $kept->get() ) );
+		$this->assertSame( [ 'GBP' ], $kept->get() );
+	}
+
+	/**
 	 * Nothing is read before the table is ready.
 	 *
 	 * @return void
