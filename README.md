@@ -44,6 +44,7 @@ library's Query.
   in one query
 * Keep a row's ids at outside services -- a payment, a customer, a price
   in test and in live -- in one table, an id belonging to one row
+* Make two requests that would read and then write the same thing take turns
 * Read a list of rows by id in one query, and remember a row that is not
   there rather than asking for it again
 * Build each table's Schema once a request, not once per query, and decide
@@ -488,6 +489,28 @@ $rows = $wpdb->get_results(
 An empty list is `NULL`: `IN ( NULL )` runs and matches no row, where `IN ()` is a MySQL error. `NOT IN ( NULL )`
 matches no row either -- not "nothing ruled out" -- so leave a `NOT IN` with an empty list out of the query.
 
+## One request at a time
+
+"Is there one already? Then add one" and "what is the next number? Then take it" go wrong when two requests do them
+together: both read before either writes. `NamedLock::run()` makes the second wait for the first.
+
+```php
+use SugarCommerce\Data\NamedLock;
+
+$number = NamedLock::run(
+	'acme_invoice_' . $order_id,
+	// Read again in here: whoever held the name may have just written.
+	static fn( bool $held ): string => acme_stored_number( $order_id ) ?: acme_next_number( $order_id )
+);
+```
+
+The work is done either way and told whether the name was had within the wait (10 seconds, or the third argument), since
+some work is better done late than not at all and some must then be refused. The name is let go of after, when the work
+throws too, and by MySQL if the request dies. Names are the site's own, so two sites on one server never wait for each
+other. `take()` and `release()` are there for work that does not fit in one function.
+
+It stops only work that asks for the same name; it does not lock a table or a row.
+
 ## Bundling with Strauss
 
 The plugin bundles this library and BerlinDB with a prefix, and gives its
@@ -543,6 +566,7 @@ other plugin bundling BerlinDB. Nothing here needs it:
 * `src/References.php`: a row's ids at outside services.
 * `src/Kept.php`: site-wide pieces, kept in one row until something changes.
 * `src/Sql.php`: the placeholders for a list in `IN ()`.
+* `src/NamedLock.php`: one request at a time, by name.
 
 ## Requirements
 
