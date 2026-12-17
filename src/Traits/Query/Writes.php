@@ -1,6 +1,7 @@
 <?php
 /**
- * Writes that cannot race: adjust(), claim(), retake() and tally().
+ * Writes that cannot race: adjust(), claim(), mark_once(), retake() and
+ * tally().
  *
  * @package     SugarCommerce\Data
  * @copyright   Copyright (c) 2026, ArrayPress Limited
@@ -15,7 +16,8 @@ namespace SugarCommerce\Data\Traits\Query;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes that cannot race: adjust(), claim(), retake() and tally().
+ * Writes that cannot race: adjust(), claim(), mark_once(), retake() and
+ * tally().
  *
  * Each is one statement the database settles, where a read followed by a
  * write would let two requests both see "nothing yet". The query class
@@ -112,6 +114,59 @@ trait Writes {
 		}
 
 		return empty( $id ) ? null : (int) $id;
+	}
+
+	/**
+	 * Put the time in an empty date column, if nobody else has.
+	 *
+	 * For work a row sets off once -- a notice sent, a job run -- where a
+	 * date on the row says it has been done and when. Two requests that
+	 * both read "not yet" would both do it; here the check and the change
+	 * are one UPDATE, so the database lets exactly one of them have it.
+	 * Ask before the work to do it once at most, or after it to do it once
+	 * at least.
+	 *
+	 * "Not yet" is NULL or the zero date, whichever the row was made with.
+	 * `date_modified` is left alone, unlike adjust(): the row's own facts
+	 * have not changed, only what has been done about them.
+	 *
+	 * @param int    $id     The row.
+	 * @param string $column The date: one of the table's own columns.
+	 *
+	 * @return bool Whether this request marked it: false when it was marked
+	 *              already, and for a row that is not there.
+	 * @since 1.0.0
+	 */
+	public function mark_once( int $id, string $column ): bool {
+		global $wpdb;
+
+		$primary = $this->get_primary_column_name();
+
+		if ( $id < 1 || $primary === $column || ! $this->has_column( $column ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One statement is the point, and the caches are cleared just below.
+		$marked = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i SET %i = %s WHERE %i = %d AND ( %i IS NULL OR %i < '1000-01-01 00:00:00' )",
+				$this->get_table_name(),
+				$column,
+				current_time( 'mysql', true ),
+				$primary,
+				$id,
+				$column,
+				$column
+			)
+		);
+
+		if ( ! $marked ) {
+			return false;
+		}
+
+		$this->forget( $id );
+
+		return true;
 	}
 
 	/**

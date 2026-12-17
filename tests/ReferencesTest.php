@@ -224,6 +224,24 @@ final class ReferencesTest extends TestCase {
 		$this->assertTrue( $refs->set( 'order', 10, 'stripe', 'session', 'cs_8', 'test' ), 'Its ids are free again.' );
 	}
 
+	public function test_many_objects_are_forgotten_at_once(): void {
+		$refs = $this->refs();
+
+		$refs->set( 'cart', 1, 'stripe', 'checkout', 'cs_1', 'live' );
+		$refs->set( 'cart', 2, 'stripe', 'checkout', 'cs_2', 'live' );
+		$refs->set( 'cart', 3, 'stripe', 'checkout', 'cs_3', 'live' );
+		$refs->set( 'order', 1, 'stripe', 'session', 'cs_o1', 'live' );
+		$refs->all( 'cart', 1 );
+
+		$this->assertSame( 2, $refs->forget_objects( 'cart', [ 1, 2, 2, 0, -4 ] ) );
+		$this->assertSame( [], $refs->all( 'cart', 1 ), 'Not the cached copy.' );
+		$this->assertSame( [], $refs->all( 'cart', 2 ) );
+		$this->assertSame( 'cs_3', $refs->get( 'cart', 3, 'stripe', 'checkout' ) );
+		$this->assertSame( 'cs_o1', $refs->get( 'order', 1, 'stripe', 'session' ), 'Another type’s, of the same id.' );
+		$this->assertSame( 0, $refs->forget_objects( 'cart', [] ) );
+		$this->assertSame( 2, $this->rows() );
+	}
+
 	public function test_a_list_is_read_in_one_query(): void {
 		global $wpdb;
 

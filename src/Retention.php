@@ -57,6 +57,12 @@ defined( 'ABSPATH' ) || exit;
  * - `delete`: `( int $id ): bool`, how remove() removes one -- the plugin's
  *   own delete function, so its hooks fire; the query's delete_item();
  * - `swept`: `( int $removed ): void`, after a run removed something;
+ * - `clearing`: `( string $before ): void`, before a run or remove()
+ *   removes a row, with the moment rows older than go -- to record that
+ *   they have, for what is worked out from them;
+ * - `removed`: `( array $ids ): void`, after each batch a run removes by
+ *   statement, with its ids, to take what hangs off them too: a run fires
+ *   no hook. remove() deletes through `delete`, whose hooks do that;
  * - `batch`, `limit`, `budget`, `paused`: as above, for this table.
  *
  * @since 1.0.0
@@ -334,7 +340,41 @@ final class Retention {
 
 		[ $column, , $where, $except ] = $this->condition( $id );
 
-		return static fn( string $before, int $limit ): int => $query->sweep( $column, $before, $where, $except, $limit );
+		return function ( string $before, int $limit ) use ( $id, $query, $column, $where, $except ): int {
+			$ids = $query->sweep_ids( $column, $before, $where, $except, $limit );
+
+			if ( [] === $ids ) {
+				return 0;
+			}
+
+			$this->clearing( $id, $before );
+
+			$removed = $query->remove_rows( $ids );
+			$told    = $this->tables[ $id ]['removed'] ?? null;
+
+			if ( is_callable( $told ) ) {
+				$told( $ids );
+			}
+
+			return $removed;
+		};
+	}
+
+	/**
+	 * Tell a table's `clearing` that rows older than a moment are about to go.
+	 *
+	 * @param string $id     The table.
+	 * @param string $before The moment.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function clearing( string $id, string $before ): void {
+		$clearing = $this->tables[ $id ]['clearing'] ?? null;
+
+		if ( is_callable( $clearing ) ) {
+			$clearing( $before );
+		}
 	}
 
 	/**

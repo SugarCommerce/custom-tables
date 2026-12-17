@@ -12,6 +12,7 @@ namespace SugarCommerce\Data\Tests;
 use Acme\Database\Queries\Counter;
 use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SugarCommerce\Data\Tests\Support\GuardedEvent;
 
 /**
@@ -465,6 +466,82 @@ final class QueryTest extends TestCase {
 		$this->assertSame( 1, $fired );
 	}
 
+	// ------------------------------------------------------------------
+	// mark_once().
+	// ------------------------------------------------------------------
+
+	/**
+	 * The two ways a date is empty.
+	 *
+	 * @return array<string, array{0: string|null}>
+	 */
+	public static function empty_dates(): array {
+		return [
+			'null'          => [ null ],
+			'the zero date' => [ '0000-00-00 00:00:00' ],
+		];
+	}
+
+	/**
+	 * An empty date is marked by the first to ask, and by nobody after: the
+	 * time stays the first one's, and the row is otherwise as it was.
+	 *
+	 * @param string|null $none What the date is before.
+	 *
+	 * @return void
+	 */
+	#[DataProvider( 'empty_dates' )]
+	public function test_only_the_first_marks_a_row( ?string $none ): void {
+		global $wpdb;
+
+		$id = (int) acme_add_widget( [ 'name' => 'Marked' ] );
+
+		$wpdb->update(
+			$wpdb->prefix . 'acme_widgets',
+			[
+				'date_sold'     => $none,
+				'date_modified' => '2020-01-01 00:00:00',
+			],
+			[ 'id' => $id ]
+		);
+		wp_cache_flush();
+
+		$this->assertSame( $none, self::raw( $id )['date_sold'] );
+		$this->assertSame( 'Marked', acme_get_widget( $id )->name, 'Cached as not marked.' );
+
+		$this->assertTrue( ( new Widget() )->mark_once( $id, 'date_sold' ) );
+
+		$at = (string) self::raw( $id )['date_sold'];
+
+		$this->assertEqualsWithDelta( time(), strtotime( $at . ' UTC' ), 5 );
+		$this->assertSame( $at, (string) acme_get_widget( $id )->date_sold, 'The cached row sees it.' );
+		$this->assertSame( '2020-01-01 00:00:00', self::raw( $id )['date_modified'] );
+
+		$wpdb->update( $wpdb->prefix . 'acme_widgets', [ 'date_sold' => '2021-01-01 00:00:00' ], [ 'id' => $id ] );
+
+		$this->assertFalse( ( new Widget() )->mark_once( $id, 'date_sold' ) );
+		$this->assertSame( '2021-01-01 00:00:00', self::raw( $id )['date_sold'] );
+	}
+
+	/**
+	 * What mark_once() refuses.
+	 *
+	 * @return void
+	 */
+	public function test_mark_once_refuses(): void {
+		global $wpdb;
+
+		$id  = (int) acme_add_widget( [ 'name' => 'Left alone' ] );
+		$was = self::raw( $id );
+
+		$this->assertFalse( ( new Widget() )->mark_once( 0, 'date_sold' ), 'No row.' );
+		$this->assertFalse( ( new Widget() )->mark_once( $id, 'nope' ), 'Not a column.' );
+		$this->assertFalse( ( new Widget() )->mark_once( $id, 'id' ), 'Not the id.' );
+		$this->assertSame( '', $wpdb->last_error, 'Refused before any SQL was sent.' );
+		$this->assertFalse( ( new Widget() )->mark_once( $id + 999, 'date_sold' ), 'No such row.' );
+		$this->assertSame( $was, self::raw( $id ) );
+	}
+
 	/**
 	 * A failed row is taken at once; a processed one never.
 	 *
@@ -765,6 +842,40 @@ final class QueryTest extends TestCase {
 		$this->assertSame( '1', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE acme_widget_id = %d', $meta, $new ) ) );
 		$this->assertSame( '', acme_get_widget_meta( $old, 'colour', true ), 'Its cached meta went too.' );
 		$this->assertSame( 'blue', acme_get_widget_meta( $new, 'colour', true ) );
+	}
+
+	/**
+	 * Rows removed by id: their meta and cached copies with them, nothing
+	 * else, and nothing sent for no rows.
+	 *
+	 * @return void
+	 */
+	public function test_rows_are_removed_by_id_with_their_meta(): void {
+		global $wpdb;
+
+		$gone = (int) acme_add_widget( [ 'name' => 'Gone' ] );
+		$kept = (int) acme_add_widget( [ 'name' => 'Kept' ] );
+
+		acme_add_widget_meta( $gone, 'colour', 'red' );
+		acme_add_widget_meta( $kept, 'colour', 'blue' );
+
+		$this->assertSame( 'Gone', acme_get_widget( $gone )->name, 'Cached.' );
+
+		$this->assertSame( 1, ( new Widget() )->remove_rows( [ $gone, $gone, 0, -3 ] ) );
+		$this->assertSame( [], self::raw( $gone ) );
+		$this->assertEmpty( acme_get_widget( $gone ), 'Not served from the cache.' );
+		$this->assertSame( '', acme_get_widget_meta( $gone, 'colour', true ) );
+		$this->assertSame( 'blue', acme_get_widget_meta( $kept, 'colour', true ) );
+		$this->assertSame( 'Kept', self::raw( $kept )['name'] );
+
+		$sent = self::queries(
+			function (): void {
+				$this->assertSame( 0, ( new Widget() )->remove_rows( [] ) );
+				$this->assertSame( 0, ( new Widget() )->remove_rows( [ 0 ] ) );
+			}
+		);
+
+		$this->assertSame( [], $sent );
 	}
 
 	/**

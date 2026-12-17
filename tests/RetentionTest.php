@@ -372,6 +372,50 @@ final class RetentionTest extends TestCase {
 		$this->assertSame( 0, $retention->count(), 'The hidden table is not counted.' );
 	}
 
+	public function test_clearing_is_told_before_rows_go_and_removed_is_told_which(): void {
+		$old     = [ $this->event( 40 ), $this->event( 41 ), $this->event( 42 ) ];
+		$fresh   = $this->event( 1 );
+		$told    = [];
+		$batches = [];
+
+		$retention = $this->events(
+			[
+				'batch'    => 2,
+				'clearing' => static function ( string $before ) use ( &$told, $old ): void {
+					// Before: the rows are still there.
+					$told[] = [ $before, self::exists( $old[0] ) ];
+				},
+				'removed'  => static function ( array $ids ) use ( &$batches ): void {
+					$batches[] = $ids;
+				},
+			]
+		);
+
+		$this->assertSame( 3, $retention->sweep() );
+		$this->assertSame( [ [ $old[0], $old[1] ], [ $old[2] ] ], $batches, 'Each batch, by id.' );
+		$this->assertCount( 2, $told, 'Before each batch.' );
+		$this->assertTrue( $told[0][1] );
+		$this->assertEqualsWithDelta( time() - 30 * DAY_IN_SECONDS, strtotime( $told[0][0] . ' UTC' ), 2 );
+		$this->assertTrue( self::exists( $fresh ) );
+
+		// Nothing due: neither is told.
+		$this->assertSame( 0, $retention->sweep() );
+		$this->assertCount( 2, $told );
+		$this->assertCount( 2, $batches );
+
+		// One row removed from a screen: clearing is told, and its delete
+		// takes what hangs off it.
+		$one = $this->event( 50 );
+
+		$this->assertTrue( $retention->remove( [ 'id' => $one, 'kind' => 'event' ] ) );
+		$this->assertCount( 3, $told );
+		$this->assertCount( 2, $batches );
+
+		// Refused: not told.
+		$this->assertFalse( $retention->remove( [ 'id' => $fresh, 'kind' => 'event' ] ) );
+		$this->assertCount( 3, $told );
+	}
+
 	public function test_the_daily_job_is_scheduled_and_a_cut_short_run_asks_for_more(): void {
 		for ( $i = 0; $i < 5; $i++ ) {
 			$this->event( 40 + $i );

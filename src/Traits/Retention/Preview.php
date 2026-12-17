@@ -101,6 +101,8 @@ trait Preview {
 			return false;
 		}
 
+		$this->clearing( $kind, $before );
+
 		$delete = $this->tables[ $kind ]['delete'] ?? null;
 
 		return is_callable( $delete ) ? (bool) $delete( $id ) : (bool) $query->delete_item( $id );

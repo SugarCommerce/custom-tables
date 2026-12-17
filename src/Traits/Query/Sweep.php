@@ -1,6 +1,6 @@
 <?php
 /**
- * Bounded clean-ups: sweep().
+ * Bounded clean-ups: sweep(), and remove_rows() beneath it.
  *
  * @package     SugarCommerce\Data
  * @copyright   Copyright (c) 2026, ArrayPress Limited
@@ -59,12 +59,35 @@ trait Sweep {
 	 * @since 1.0.0
 	 */
 	public function sweep( string $column, string $before, array $where = [], array $except = [], int $limit = 1000, bool $dry = false ): int {
-		global $wpdb;
-
 		$ids = $this->sweep_ids( $column, $before, $where, $except, $limit );
 
 		if ( $dry || [] === $ids ) {
 			return count( $ids );
+		}
+
+		return $this->remove_rows( $ids );
+	}
+
+	/**
+	 * Remove rows by id, with their meta, and drop their cached copies and
+	 * the cached lists. What sweep() does once it has the ids.
+	 *
+	 * No delete hooks fire: for a clean-up that knows what else hangs off
+	 * the rows and takes it too (Retention's `removed`). Where a row's going
+	 * matters to anybody, use delete_item().
+	 *
+	 * @param array<int, int> $ids The rows.
+	 *
+	 * @return int How many were removed.
+	 * @since 1.0.0
+	 */
+	public function remove_rows( array $ids ): int {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ), static fn( int $id ): bool => $id > 0 ) ) );
+
+		if ( [] === $ids ) {
+			return 0;
 		}
 
 		$table   = $this->get_table_name();

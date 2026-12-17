@@ -173,11 +173,13 @@ protected $insert_defaults = [ 'currency' => 'myshop_get_currency' ];
 ```php
 $query->adjust( $id, 'use_count', 1 );     // UPDATE ... GREATEST( col + 1, 0 )
 $query->claim( [ 'event_ref' => $ref ] );  // the id, or null when another request got there first
+$query->mark_once( $id, 'date_notified' ); // true for the one request that put the time there
 $query->retake( $id, [ 'failed' => 0, 'pending' => 300 ], [ 'status' => 'pending' ] ); // one retry only
 $query->tally( [ 'bucket' => $hash ], 'hits', [ 'date_expires' => $expires ] );       // the count, this one included
 $query->sweep( 'date_created', $cutoff, except: [ 'type' => $kept ], limit: 5000 );   // rows removed
 $query->sweep_ids( 'date_created', $cutoff, limit: 50 );  // the ids it would remove, oldest first
 $query->sweep_count( 'date_created', $cutoff );           // how many, with no limit
+$query->remove_rows( $ids );                              // by id, with their meta: what sweep() does once it has them
 ```
 
 `query()` puts the id after any single sort column, in the same direction,
@@ -298,6 +300,8 @@ $retention->remove( $item );   // one row due() listed, if it still is
 | `name` | `{id} {row id}` | `( object $row ): string`, what `due()` calls a row |
 | `delete` | `delete_item()` | `( int $id ): bool`, how `remove()` removes one -- your delete function, so your hooks fire |
 | `swept` | none | `( int $removed ): void` after a run removed something: a cache to move |
+| `clearing` | none | `( string $before ): void` before a run or `remove()` takes a row: to record that rows older than that have gone, for figures worked out from them |
+| `removed` | none | `( array $ids ): void` after each batch a run removes, with its ids: a run fires no hook, so what hangs off the rows goes here |
 | `batch` | 1,000 | rows one statement removes |
 | `limit` | 0 | rows one run of the table removes; 0 for as many as the budget allows |
 | `budget` | 20 | seconds one run of the table spends; no batch is started once they are spent |
@@ -410,6 +414,7 @@ $refs->get( 'price', $price_id, 'stripe', 'price', 'test' );             // one 
 $refs->find( 'stripe', 'payment', 'pi_123' );                            // [ 'object_type' => 'order', 'object_id' => 9, 'mode' => 'live' ]
 $refs->clear( 'price', $price_id, 'stripe', 'price', 'test' );          // '' for every mode's
 $refs->forget( 'order', $order_id );                                    // all of them, for a deleted row
+$refs->forget_objects( 'cart', $cart_ids );                             // all of many rows', removed by a statement
 $refs->prime( 'order', $ids );                                          // a list's, in one query
 ```
 
@@ -546,7 +551,7 @@ other plugin bundling BerlinDB. Nothing here needs it:
 * SQL injection: every statement goes through `$wpdb->prepare()`, column and
   table names as `%i`, and a column a caller names must be one of the
   table's own before it is used.
-* Double spending under load: counts, claims, retakes and tallies are one
+* Double spending under load: counts, claims, marks, retakes and tallies are one
   statement each, so two requests at once cannot both see "nothing yet".
 * A clean-up that runs away: `sweep()` deletes a bounded batch by id, so it
   cannot hold a lock on a large table or take rows a condition did not name.
@@ -560,13 +565,14 @@ other plugin bundling BerlinDB. Nothing here needs it:
 * `src/Components.php`, `Component.php`, `Installer.php`: the registry, one
   table's classes, and installing and repairing them.
 * `src/Query.php`: the base query class, with insert defaults and the stable
-  order; `src/Traits/Query/Writes.php` (adjust, claim, retake, tally) and
-  `Sweep.php` are its race-free writes and its clean-up, and `Shared.php`
+  order; `src/Traits/Query/Writes.php` (adjust, claim, mark_once, retake, tally) and
+  `Sweep.php` (sweep, remove_rows) are its race-free writes and its clean-up, and `Shared.php`
   the one Schema a class, its remembered lookups and who may read what.
 * `src/Retention.php`: how long each table is kept; `src/Traits/Retention/Preview.php`
   (due, count, remove) and `Schedule.php` (the daily job).
 * `src/Distinct.php`: a column's distinct values, kept in an option.
-* `src/References.php`: a row's ids at outside services.
+* `src/References.php`: a row's ids at outside services; `src/Traits/References/Forgetting.php`
+  (clear, forget, forget_objects) takes them away.
 * `src/Kept.php`: site-wide pieces, kept in one row until something changes.
 * `src/Sql.php`: the placeholders for a list in `IN ()`.
 * `src/NamedLock.php`: one request at a time, by name.

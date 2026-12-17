@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Data;
 
+use SugarCommerce\Data\Traits\References\Forgetting;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -49,6 +51,8 @@ defined( 'ABSPATH' ) || exit;
  * @since 1.0.0
  */
 final class References {
+
+	use Forgetting;
 
 	/**
 	 * The table, without `$wpdb->prefix`.
@@ -210,76 +214,6 @@ final class References {
 		$this->forget_cached( $object_type, $object_id );
 
 		return false !== $written && $written > 0;
-	}
-
-	/**
-	 * Forget an object's id.
-	 *
-	 * Nothing is done at the service: only the pointer goes.
-	 *
-	 * @param string $object_type The object type.
-	 * @param int    $object_id   The object.
-	 * @param string $service     The service.
-	 * @param string $ref_type    Which id.
-	 * @param string $mode        The mode, or '' for every mode's.
-	 *
-	 * @return bool Whether there was one to forget.
-	 * @since 1.0.0
-	 */
-	public function clear( string $object_type, int $object_id, string $service, string $ref_type, string $mode = '' ): bool {
-		global $wpdb;
-
-		if ( $object_id < 1 ) {
-			return false;
-		}
-
-		$where = [
-			'object_type'  => $object_type,
-			'object_id'    => $object_id,
-			$this->service => $service,
-			'ref_type'     => $ref_type,
-		];
-
-		if ( '' !== $mode ) {
-			$where['mode'] = $mode;
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A table of the plugin's own; the cache is dropped below.
-		$deleted = (int) $wpdb->delete( $this->table(), $where );
-
-		$this->forget_cached( $object_type, $object_id );
-
-		return $deleted > 0;
-	}
-
-	/**
-	 * Forget every id an object has: for an object being deleted.
-	 *
-	 * @param string $object_type The object type.
-	 * @param int    $object_id   The object.
-	 *
-	 * @return int How many.
-	 * @since 1.0.0
-	 */
-	public function forget( string $object_type, int $object_id ): int {
-		global $wpdb;
-
-		if ( $object_id < 1 ) {
-			return 0;
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A table of the plugin's own; the cache is dropped below.
-		$deleted = (int) $wpdb->delete(
-			$this->table(),
-			[
-				'object_type' => $object_type,
-				'object_id'   => $object_id,
-			]
-		);
-
-		$this->forget_cached( $object_type, $object_id );
-
-		return $deleted;
 	}
 
 	/**
