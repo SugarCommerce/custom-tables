@@ -344,6 +344,7 @@ final class Component {
 			$table = $this->build( $key );
 
 			if ( null !== $table ) {
+				$this->allow_upgrade( $key );
 				$table->maybe_upgrade();
 			}
 
@@ -403,9 +404,31 @@ final class Component {
 		if ( ! array_key_exists( $key, $this->built ) ) {
 			$class               = $this->tables[ $key ] ?? null;
 			$this->built[ $key ] = null === $class ? null : new $class();
+
+			// Built where admin_init may follow, it is upgraded there.
+			if ( is_admin() || self::eager() ) {
+				$this->allow_upgrade( $key );
+			}
 		}
 
 		return $this->built[ $key ];
+	}
+
+	/**
+	 * Load what BerlinDB asks before it upgrades a table the whole network
+	 * shares: `wp_should_upgrade_global_tables()`, which WordPress has only
+	 * on its own upgrade and install screens. Without it, the first admin
+	 * page after a release that changes such a table is a fatal error.
+	 *
+	 * @param string $key `table` or `meta`.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	private function allow_upgrade( string $key ): void {
+		if ( ( $this->names[ $key ][1] ?? false ) && ! function_exists( 'wp_should_upgrade_global_tables' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
 	}
 
 	/**

@@ -15,6 +15,7 @@ use Acme\Database\Schemas;
 use Acme\Database\Tables;
 use SugarCommerce\Data\Component;
 use SugarCommerce\Data\Components;
+use SugarCommerce\Data\Tests\Support\SharedWidgets;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -191,6 +192,39 @@ final class ComponentsTest extends TestCase {
 
 		remove_filter( 'current_build_tables_now', '__return_false' );
 		remove_filter( 'behind_build_tables_now', '__return_false' );
+		set_current_screen( 'front' );
+	}
+
+	/**
+	 * A table the whole network shares, behind its class, is upgraded on an
+	 * ordinary admin page: what BerlinDB asks about such a table is in a
+	 * file WordPress loads only on its upgrade screens.
+	 *
+	 * @return void
+	 */
+	public function test_a_shared_table_can_be_upgraded_in_the_admin(): void {
+		$this->assertFalse( function_exists( 'wp_should_upgrade_global_tables' ), 'as on an admin page' );
+
+		global $wpdb;
+
+		$names = [ $wpdb->tables, $wpdb->ms_global_tables ];
+
+		set_current_screen( 'dashboard' );
+		add_filter( 'shared_build_tables_now', '__return_false' );
+
+		$component = self::fresh( 'shared' )->register( 'widget', [ 'table' => SharedWidgets::class ] + self::widget_classes() );
+
+		$this->assertFalse( function_exists( 'wp_should_upgrade_global_tables' ), 'nor while nothing needs it' );
+
+		update_network_option( get_main_network_id(), 'wpdb_acme_widgets_version', '1' );
+		$component->build_outdated();
+		$component->table->maybe_upgrade();
+
+		$this->assertFalse( Component::outdated( SharedWidgets::class ), 'and it is up to date' );
+
+		[ $wpdb->tables, $wpdb->ms_global_tables ] = $names;
+
+		remove_filter( 'shared_build_tables_now', '__return_false' );
 		set_current_screen( 'front' );
 	}
 
