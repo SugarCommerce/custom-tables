@@ -3,12 +3,12 @@
  * The events Schema with a column only managers may read, one nobody may,
  * one of JSON, and a second cached column.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use Acme\Database\Schemas\Events;
 

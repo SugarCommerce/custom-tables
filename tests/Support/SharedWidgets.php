@@ -2,12 +2,12 @@
 /**
  * A widgets table shared by a whole network.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use BerlinDB\Database\Kern\Table;
 

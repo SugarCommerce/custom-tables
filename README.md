@@ -1,4 +1,4 @@
-# Data
+# Custom Tables
 
 Give a WordPress plugin, and its add-ons, custom tables as registered
 components on BerlinDB -- installed on activation, repaired when one goes
@@ -53,7 +53,7 @@ library's Query.
 ## Installation
 
 ```bash
-composer require sugarcommerce/data
+composer require sugarcommerce/custom-tables
 ```
 
 ## Quick start
@@ -61,7 +61,7 @@ composer require sugarcommerce/data
 The plugin's bootstrap, with the classes sugarcommerce/schema generated:
 
 ```php
-use SugarCommerce\Data\Components;
+use SugarCommerce\CustomTables\Components;
 use MyShop\Database\Components\Core;
 
 function myshop_components(): Components {
@@ -161,7 +161,7 @@ plugin leaves nothing; once a site on a network.
 
 ## The query base
 
-Generated query classes extend `SugarCommerce\Data\Query`, BerlinDB's Query
+Generated query classes extend `SugarCommerce\CustomTables\Query`, BerlinDB's Query
 with:
 
 ```php
@@ -238,7 +238,7 @@ BerlinDB caches a row it found and nothing for one it did not, so a deleted
 product asked about for each of a customer's five hundred order lines is
 five hundred queries. A lookup that finds nothing -- `get_item()` or
 `get_item_by()` on any column -- is now remembered for the rest of the
-request, in a non-persistent group (`sugarcommerce_data_absent`) keyed on
+request, in a non-persistent group (`sugarcommerce_custom_tables_absent`) keyed on
 the table's `last_changed`. Every write through BerlinDB moves that stamp,
 an insert included, and so do `forget_items()` and an insert the database
 refused (another request wrote the row first, so look again and it is
@@ -263,7 +263,7 @@ How long each table is kept, in one registry: baskets nobody paid for after
 half a year, a webhook's record after ninety days, a log after a year.
 
 ```php
-use SugarCommerce\Data\Retention;
+use SugarCommerce\CustomTables\Retention;
 
 $retention = ( new Retention( 'myshop', [ 'paused' => fn(): bool => myshop_legal_hold() ] ) )
 	->register( 'cart', [
@@ -331,7 +331,7 @@ changes when somebody in a new country arrives and hardly ever otherwise.
 `Distinct` works it out once and keeps it in an autoloaded option:
 
 ```php
-use SugarCommerce\Data\Distinct;
+use SugarCommerce\CustomTables\Distinct;
 
 $countries = new Distinct( 'myshop_order_countries', [
 	'table'  => 'myshop_orders',                // without $wpdb->prefix
@@ -405,7 +405,7 @@ with a **unique index on (service, mode, ref_type, ref_id)** and an index
 on (object_type, object_id). Generate the table like any other.
 
 ```php
-use SugarCommerce\Data\References;
+use SugarCommerce\CustomTables\References;
 
 $refs = new References( 'myshop_gateway_refs', 'gateway' );
 
@@ -442,7 +442,7 @@ built 55,000 Columns. Every row it read was then checked column by column:
 the column found by filtering the whole Schema, and `current_user_can()`
 asked for it, for every column of every row.
 
-`SugarCommerce\Data\Query` builds each Schema class once a request and
+`SugarCommerce\CustomTables\Query` builds each Schema class once a request and
 hands it to every later query of that class, remembers what the Schema's
 columns have answered, and works out once per user which columns they may
 read -- so a cached row is cut down to those in one step. There is nothing
@@ -485,7 +485,7 @@ brackets of `IN ( … )`, the values handed to `prepare()` beside them. `%s`, `%
 so nothing but a placeholder reaches the SQL.
 
 ```php
-use SugarCommerce\Data\Sql;
+use SugarCommerce\CustomTables\Sql;
 
 $rows = $wpdb->get_results(
 	$wpdb->prepare( 'SELECT * FROM %i WHERE order_id IN ( ' . Sql::in( $ids ) . ' )', $table, ...$ids )
@@ -504,7 +504,7 @@ piece of SQL several queries share. What a visitor sent goes through `in()` and 
 together: both read before either writes. `NamedLock::run()` makes the second wait for the first.
 
 ```php
-use SugarCommerce\Data\NamedLock;
+use SugarCommerce\CustomTables\NamedLock;
 
 $number = NamedLock::run(
 	'acme_invoice_' . $order_id,
@@ -528,7 +528,7 @@ add-ons one class to build on:
 ```php
 namespace MyShop\Database;
 
-class Query extends \MyShop\Vendor\SugarCommerce\Data\Query {}
+class Query extends \MyShop\Vendor\SugarCommerce\CustomTables\Query {}
 ```
 
 Its own generated classes and every add-on's extend `MyShop\Database\Query`

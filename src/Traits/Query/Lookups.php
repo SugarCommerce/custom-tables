@@ -3,7 +3,7 @@
  * Rows looked up by id: many in one query, and a row that is not there
  * remembered as not there.
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -11,7 +11,7 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Traits\Query;
+namespace SugarCommerce\CustomTables\Traits\Query;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ trait Lookups {
 	 * @var string
 	 * @since 1.0.0
 	 */
-	private static string $absent_group = 'sugarcommerce_data_absent';
+	private static string $absent_group = 'sugarcommerce_custom_tables_absent';
 
 	/**
 	 * Whether the group has been made non-persistent in this request.

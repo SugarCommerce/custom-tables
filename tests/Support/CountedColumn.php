@@ -2,12 +2,12 @@
 /**
  * A Column that counts how many of it are built.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use BerlinDB\Database\Kern\Column;
 

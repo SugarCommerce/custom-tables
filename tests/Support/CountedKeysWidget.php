@@ -2,12 +2,12 @@
 /**
  * The widgets query, its parser's query vars counted.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use Acme\Database\Queries\Widget;
 

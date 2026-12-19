@@ -2,12 +2,12 @@
 /**
  * Rows looked up by id: many at once, and misses remembered.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;

@@ -2,15 +2,15 @@
 /**
  * One request at a time, by name.
  *
- * @package SugarCommerce\Data\Tests
+ * @package SugarCommerce\CustomTables\Tests
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use RuntimeException;
-use SugarCommerce\Data\NamedLock;
+use SugarCommerce\CustomTables\NamedLock;
 use wpdb;
 
 /**

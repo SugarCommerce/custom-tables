@@ -2,16 +2,16 @@
 /**
  * How long a plugin's rows are kept.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;
-use SugarCommerce\Data\Retention;
+use SugarCommerce\CustomTables\Retention;
 
 /**
  * A job that deletes by date is one wrong comparison away from deleting

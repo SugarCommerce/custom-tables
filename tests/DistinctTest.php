@@ -2,14 +2,14 @@
 /**
  * The distinct values of a column, kept.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
-use SugarCommerce\Data\Distinct;
+use SugarCommerce\CustomTables\Distinct;
 
 /**
  * A kept list is only worth having if it is right, so each test changes the

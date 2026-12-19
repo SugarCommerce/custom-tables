@@ -2,7 +2,7 @@
 /**
  * What a clear-out would remove: due(), count(), remove().
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -10,9 +10,9 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Traits\Retention;
+namespace SugarCommerce\CustomTables\Traits\Retention;
 
-use SugarCommerce\Data\Query;
+use SugarCommerce\CustomTables\Query;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,14 +2,14 @@
 /**
  * Site-wide pieces kept in one row.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
-use SugarCommerce\Data\Kept;
+use SugarCommerce\CustomTables\Kept;
 
 /**
  * Each test is several requests in one process: save() ends one, reset()

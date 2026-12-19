@@ -2,12 +2,12 @@
 /**
  * How big a source file may grow.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use FilesystemIterator;
 use PHPUnit\Framework\TestCase;

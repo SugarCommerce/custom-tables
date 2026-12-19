@@ -3,7 +3,7 @@
  * Every argument a query is given is part of what its results are cached
  * under, and a search narrowed to columns is narrowed to them.
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -11,7 +11,7 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Traits\Query;
+namespace SugarCommerce\CustomTables\Traits\Query;
 
 defined( 'ABSPATH' ) || exit;
 

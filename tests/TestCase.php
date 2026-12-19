@@ -2,12 +2,12 @@
 /**
  * Shared set-up for the suite.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use WP_UnitTestCase;
 

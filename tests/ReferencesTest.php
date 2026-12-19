@@ -2,14 +2,14 @@
 /**
  * What the plugin's rows are called somewhere else.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
-use SugarCommerce\Data\References;
+use SugarCommerce\CustomTables\References;
 
 /**
  * Each test writes through References and reads back -- through it, and

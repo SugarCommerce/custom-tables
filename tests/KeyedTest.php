@@ -3,12 +3,12 @@
  * Every argument is part of a cached result's key, and a search narrowed
  * to columns is narrowed to them.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Widget;
 

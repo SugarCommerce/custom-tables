@@ -2,12 +2,12 @@
 /**
  * The In parser, counting how often it is asked for its query vars.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use BerlinDB\Database\Parsers\In;
 

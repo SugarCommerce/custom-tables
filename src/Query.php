@@ -2,7 +2,7 @@
 /**
  * What every query class has in common.
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -10,16 +10,16 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data;
+namespace SugarCommerce\CustomTables;
 
 use BerlinDB\Database\Kern\Query as Base;
-use SugarCommerce\Data\Traits\Query\Hydrate;
-use SugarCommerce\Data\Traits\Query\Keyed;
-use SugarCommerce\Data\Traits\Query\Lookups;
-use SugarCommerce\Data\Traits\Query\Made;
-use SugarCommerce\Data\Traits\Query\Shared;
-use SugarCommerce\Data\Traits\Query\Sweep;
-use SugarCommerce\Data\Traits\Query\Writes;
+use SugarCommerce\CustomTables\Traits\Query\Hydrate;
+use SugarCommerce\CustomTables\Traits\Query\Keyed;
+use SugarCommerce\CustomTables\Traits\Query\Lookups;
+use SugarCommerce\CustomTables\Traits\Query\Made;
+use SugarCommerce\CustomTables\Traits\Query\Shared;
+use SugarCommerce\CustomTables\Traits\Query\Sweep;
+use SugarCommerce\CustomTables\Traits\Query\Writes;
 
 defined( 'ABSPATH' ) || exit;
 

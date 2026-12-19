@@ -10,7 +10,7 @@
 
 namespace Acme\Database\Queries;
 
-use SugarCommerce\Data\Query;
+use SugarCommerce\CustomTables\Query;
 
 defined( 'ABSPATH' ) || exit;
 

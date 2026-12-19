@@ -2,12 +2,12 @@
 /**
  * The widgets query, on the counted Schema.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests\Support;
+namespace SugarCommerce\CustomTables\Tests\Support;
 
 use Acme\Database\Queries\Widget;
 

@@ -2,7 +2,7 @@
 /**
  * The daily job: listen(), schedule(), unschedule().
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -10,7 +10,7 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Traits\Retention;
+namespace SugarCommerce\CustomTables\Traits\Retention;
 
 defined( 'ABSPATH' ) || exit;
 

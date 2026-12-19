@@ -2,15 +2,15 @@
 /**
  * Placeholders for a list.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use InvalidArgumentException;
-use SugarCommerce\Data\Sql;
+use SugarCommerce\CustomTables\Sql;
 
 /**
  * One placeholder a value, and an empty list a query MySQL still runs.

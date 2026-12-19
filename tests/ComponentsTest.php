@@ -2,20 +2,20 @@
 /**
  * Registering components.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries;
 use Acme\Database\Rows;
 use Acme\Database\Schemas;
 use Acme\Database\Tables;
-use SugarCommerce\Data\Component;
-use SugarCommerce\Data\Components;
-use SugarCommerce\Data\Tests\Support\SharedWidgets;
+use SugarCommerce\CustomTables\Component;
+use SugarCommerce\CustomTables\Components;
+use SugarCommerce\CustomTables\Tests\Support\SharedWidgets;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**

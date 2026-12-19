@@ -2,20 +2,20 @@
 /**
  * Installing, and repairing a table that has gone.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Components\Core;
 use Acme\Database\Tables\Counters;
 use Acme\Database\Tables\Events;
 use Acme\Database\Tables\WidgetMeta;
 use Acme\Database\Tables\Widgets;
-use SugarCommerce\Data\Component;
-use SugarCommerce\Data\Components;
+use SugarCommerce\CustomTables\Component;
+use SugarCommerce\CustomTables\Components;
 
 /**
  * The installer, against real tables.

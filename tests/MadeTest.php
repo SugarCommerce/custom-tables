@@ -2,16 +2,16 @@
 /**
  * What a query works out of its class as it is made, worked out once.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Widget;
-use SugarCommerce\Data\Tests\Support\CountedKeysIn;
-use SugarCommerce\Data\Tests\Support\CountedKeysWidget;
+use SugarCommerce\CustomTables\Tests\Support\CountedKeysIn;
+use SugarCommerce\CustomTables\Tests\Support\CountedKeysWidget;
 
 /**
  * A query of a class set up as the first was, with parsers of its own --

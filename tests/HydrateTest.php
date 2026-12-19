@@ -2,17 +2,17 @@
 /**
  * A row read from the table, made the short way.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Widget as WidgetQuery;
 use Acme\Database\Rows\Widget;
-use SugarCommerce\Data\Tests\Support\BuiltWidget;
-use SugarCommerce\Data\Tests\Support\BuiltWidgets;
+use SugarCommerce\CustomTables\Tests\Support\BuiltWidget;
+use SugarCommerce\CustomTables\Tests\Support\BuiltWidgets;
 
 /**
  * Hydrate: a row whose class leaves BerlinDB's construction as it is is

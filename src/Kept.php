@@ -2,7 +2,7 @@
 /**
  * Site-wide pieces, kept between requests in one row.
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -10,7 +10,7 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data;
+namespace SugarCommerce\CustomTables;
 
 use Closure;
 

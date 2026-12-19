@@ -2,30 +2,30 @@
 /**
  * Database and constants for the suite.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 // The library lives at <wordpress>/wp-content/plugins/libraries/sugarcommerce/<library>
 // when it is worked on beside a site, so six levels up from here is the
 // WordPress root. Anywhere else, say where with WP_CORE_DIR.
-$data_tests_core = getenv( 'WP_CORE_DIR' ) ?: dirname( __DIR__, 6 ) . '/';
+$custom_tables_tests_core = getenv( 'WP_CORE_DIR' ) ?: dirname( __DIR__, 6 ) . '/';
 
-define( 'ABSPATH', rtrim( $data_tests_core, '/' ) . '/' );
+define( 'ABSPATH', rtrim( $custom_tables_tests_core, '/' ) . '/' );
 
-define( 'DB_NAME', getenv( 'WP_TESTS_DB_NAME' ) ?: 'sugarcommerce_data_tests' );
+define( 'DB_NAME', getenv( 'WP_TESTS_DB_NAME' ) ?: 'sugarcommerce_custom_tables_tests' );
 define( 'DB_USER', getenv( 'WP_TESTS_DB_USER' ) ?: 'root' );
 define( 'DB_PASSWORD', getenv( 'WP_TESTS_DB_PASSWORD' ) ?: 'root' );
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 
-$data_tests_host = getenv( 'WP_TESTS_DB_HOST' );
+$custom_tables_tests_host = getenv( 'WP_TESTS_DB_HOST' );
 
-if ( ! $data_tests_host ) {
-	$data_tests_sockets = glob( getenv( 'HOME' ) . '/Library/Application Support/Local/run/*/mysql/mysqld.sock' ) ?: [];
-	$data_tests_host    = $data_tests_sockets ? 'localhost:' . $data_tests_sockets[0] : '127.0.0.1';
+if ( ! $custom_tables_tests_host ) {
+	$custom_tables_tests_sockets = glob( getenv( 'HOME' ) . '/Library/Application Support/Local/run/*/mysql/mysqld.sock' ) ?: [];
+	$custom_tables_tests_host    = $custom_tables_tests_sockets ? 'localhost:' . $custom_tables_tests_sockets[0] : '127.0.0.1';
 }
 
-define( 'DB_HOST', $data_tests_host );
+define( 'DB_HOST', $custom_tables_tests_host );
 
 // The suite drops every table it finds. A production database is not called
 // something with "test" in it, so this refuses anything that is not obviously

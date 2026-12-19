@@ -2,23 +2,23 @@
 /**
  * What every query of a class shares.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;
 use Acme\Database\Rows\Event as EventRow;
 use Acme\Database\Schemas\Widgets;
-use SugarCommerce\Data\Tests\Support\CountedColumn;
-use SugarCommerce\Data\Tests\Support\CountedIn;
-use SugarCommerce\Data\Tests\Support\CountedParserWidget;
-use SugarCommerce\Data\Tests\Support\CountedWidget;
-use SugarCommerce\Data\Tests\Support\CountedWidgets;
-use SugarCommerce\Data\Tests\Support\GuardedEvent;
+use SugarCommerce\CustomTables\Tests\Support\CountedColumn;
+use SugarCommerce\CustomTables\Tests\Support\CountedIn;
+use SugarCommerce\CustomTables\Tests\Support\CountedParserWidget;
+use SugarCommerce\CustomTables\Tests\Support\CountedWidget;
+use SugarCommerce\CustomTables\Tests\Support\CountedWidgets;
+use SugarCommerce\CustomTables\Tests\Support\GuardedEvent;
 
 /**
  * One Schema a class, its lookups remembered, and who may read which

@@ -1,9 +1,9 @@
 {
-  "name": "sugarcommerce/data",
+  "name": "sugarcommerce/custom-tables",
   "description": "Custom database tables for WordPress plugins, built on BerlinDB.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/SugarCommerce/data",
+  "homepage": "https://github.com/SugarCommerce/custom-tables",
   "authors": [
     {
       "name": "David Sherlock",
@@ -33,12 +33,12 @@
   },
   "autoload": {
     "psr-4": {
-      "SugarCommerce\\Data\\": "src/"
+      "SugarCommerce\\CustomTables\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "SugarCommerce\\Data\\Tests\\": "tests/",
+      "SugarCommerce\\CustomTables\\Tests\\": "tests/",
       "Acme\\Database\\": "tests/fixtures/acme/src/Database/"
     },
     "exclude-from-classmap": [
@@ -62,7 +62,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/SugarCommerce/data/issues",
-    "source": "https://github.com/SugarCommerce/data"
+    "issues": "https://github.com/SugarCommerce/custom-tables/issues",
+    "source": "https://github.com/SugarCommerce/custom-tables"
   }
 }

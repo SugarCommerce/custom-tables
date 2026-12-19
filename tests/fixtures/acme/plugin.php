@@ -4,14 +4,14 @@
  *
  * What a real plugin's bootstrap does with this library, in miniature.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
 use Acme\Database\Components\Core;
-use SugarCommerce\Data\Component;
-use SugarCommerce\Data\Components;
+use SugarCommerce\CustomTables\Component;
+use SugarCommerce\CustomTables\Components;
 
 /**
  * The plugin's registry.

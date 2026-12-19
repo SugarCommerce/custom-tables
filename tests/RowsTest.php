@@ -2,15 +2,15 @@
 /**
  * Asking a row, and moving a count, by component name.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Rows\Widget;
-use SugarCommerce\Data\Components;
+use SugarCommerce\CustomTables\Components;
 
 /**
  * Components::ask() and Components::adjust().

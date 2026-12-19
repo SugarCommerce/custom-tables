@@ -2,18 +2,18 @@
 /**
  * What the base Query adds to BerlinDB's.
  *
- * @package SugarCommerce\Data
+ * @package SugarCommerce\CustomTables
  */
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data\Tests;
+namespace SugarCommerce\CustomTables\Tests;
 
 use Acme\Database\Queries\Counter;
 use Acme\Database\Queries\Event;
 use Acme\Database\Queries\Widget;
 use PHPUnit\Framework\Attributes\DataProvider;
-use SugarCommerce\Data\Tests\Support\GuardedEvent;
+use SugarCommerce\CustomTables\Tests\Support\GuardedEvent;
 
 /**
  * Insert defaults, a stable order, and the race-free writes.

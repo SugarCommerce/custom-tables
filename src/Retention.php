@@ -2,7 +2,7 @@
 /**
  * How long a plugin's rows are kept.
  *
- * @package     SugarCommerce\Data
+ * @package     SugarCommerce\CustomTables
  * @copyright   Copyright (c) 2026, ArrayPress Limited
  * @license     GPL-2.0-or-later
  * @since       1.0.0
@@ -10,10 +10,10 @@
 
 declare( strict_types=1 );
 
-namespace SugarCommerce\Data;
+namespace SugarCommerce\CustomTables;
 
-use SugarCommerce\Data\Traits\Retention\Preview;
-use SugarCommerce\Data\Traits\Retention\Schedule;
+use SugarCommerce\CustomTables\Traits\Retention\Preview;
+use SugarCommerce\CustomTables\Traits\Retention\Schedule;
 
 defined( 'ABSPATH' ) || exit;
 
