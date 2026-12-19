@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/data",
-  "description": "Custom tables for WordPress plugins as registered components on BerlinDB, with function defaults, stable paging, race-free writes, bounded clean-ups and self-repairing installs.",
+  "description": "Custom database tables for WordPress plugins, built on BerlinDB.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/data",
