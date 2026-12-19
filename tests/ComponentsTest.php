@@ -89,9 +89,9 @@ final class ComponentsTest extends TestCase {
 
 	/**
 	 * A component registered where nothing installs -- a visitor's page, a
-	 * REST request -- names its tables on $wpdb at once and builds them
-	 * (and their schemas) only when asked; the metadata functions work
-	 * before then.
+	 * REST request, the command line, which runs this -- names its tables
+	 * on $wpdb at once and builds them (and their schemas) only when asked;
+	 * the metadata functions work before then.
 	 *
 	 * @return void
 	 */
@@ -107,11 +107,7 @@ final class ComponentsTest extends TestCase {
 		unset( $wpdb->acme_widgets, $wpdb->acme_widgetmeta );
 		$wpdb->tables = array_values( array_diff( $wpdb->tables, [ 'acme_widgets', 'acme_widgetmeta' ] ) );
 
-		add_filter( 'lazy_build_tables_now', '__return_false' );
-
 		$component = $components->register( 'widget', self::widget_classes() );
-
-		remove_filter( 'lazy_build_tables_now', '__return_false' );
 
 		$this->assertSame( [], $built( $component ), 'nothing built yet' );
 		$this->assertSame( $wpdb->prefix . 'acme_widgets', $wpdb->acme_widgets );
@@ -135,8 +131,12 @@ final class ComponentsTest extends TestCase {
 		$this->assertTrue( isset( $component->meta ) );
 		$this->assertCount( 2, $component->tables() );
 
-		// Where things install, at once.
+		// Under cron, at once.
+		add_filter( 'wp_doing_cron', '__return_true' );
+
 		$eager = self::fresh( 'eager' )->register( 'widget', self::widget_classes() );
+
+		remove_filter( 'wp_doing_cron', '__return_true' );
 
 		$this->assertArrayHasKey( 'table', $built( $eager ) );
 
@@ -156,11 +156,6 @@ final class ComponentsTest extends TestCase {
 		$was   = get_option( $key );
 
 		set_current_screen( 'dashboard' );
-
-		// What an admin page decides; the command line, which runs this,
-		// builds everything.
-		add_filter( 'current_build_tables_now', '__return_false' );
-		add_filter( 'behind_build_tables_now', '__return_false' );
 
 		$this->assertFalse( Component::outdated( Tables\Widgets::class ), 'installed, so current' );
 
@@ -190,8 +185,6 @@ final class ComponentsTest extends TestCase {
 
 		$this->assertSame( (string) $was, (string) get_option( $key ), 'which upgrades it' );
 
-		remove_filter( 'current_build_tables_now', '__return_false' );
-		remove_filter( 'behind_build_tables_now', '__return_false' );
 		set_current_screen( 'front' );
 	}
 

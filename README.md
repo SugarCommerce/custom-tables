@@ -104,9 +104,10 @@ add_action( 'myshop_register_components', function () {
 The table names are put on `$wpdb` at once (`$wpdb->myshop_tickets`, and
 the meta table the metadata functions read). The table objects -- each
 builds its whole schema to have its CREATE TABLE ready -- are built at once
-under cron and on the command line, and everywhere else the first time
-something asks for them: a visitor's page or a REST request installs
-nothing, and is spared every schema. In the admin a table is built on
+under cron, and everywhere else the first time something asks for them: a
+visitor's page, a REST request or a WP-CLI command installs nothing, and is
+spared every schema (on the command line, usually without opcache, that is
+memory: some forty schemas were 11 MB). In the admin a table is built on
 `admin_init` (priority 1) only when the version stored for it is behind its
 class's (`Component::outdated()` reads the option BerlinDB keeps, from the
 class's defaults), in time for BerlinDB's own upgrade check at 10; an admin

@@ -27,8 +27,11 @@ defined( 'ABSPATH' ) || exit;
  * them -- but BerlinDB's Table objects, which build each table's whole
  * schema to have its CREATE TABLE ready, are built when something asks for
  * them (`->table`, `->meta`, tables()): the installer, a screen that lists
- * them. Under cron and on the command line they are built at once, as
- * before. In the admin a table is built on admin_init only when the version
+ * them. Under cron they are built at once, as before. The command line
+ * builds them when asked, as a page does: PHP there usually runs without
+ * opcache, so each schema class is compiled into the command's own memory
+ * -- some forty, about 11 MB of a 128 MB limit, for a command that reads
+ * two tables. In the admin a table is built on admin_init only when the version
  * stored for it is behind its class's, so that BerlinDB's own upgrade
  * routine is hooked for it in time; an admin page whose tables are current,
  * a visitor's page and a REST request are spared some forty schemas. A
@@ -259,15 +262,16 @@ final class Component {
 	}
 
 	/**
-	 * Whether tables are built when registered: under cron, and on the
-	 * command line, which installs and tests. The admin builds only the
-	 * ones that need upgrading (build_outdated()).
+	 * Whether tables are built when registered: under cron. The admin builds
+	 * only the ones that need upgrading (build_outdated()); everywhere else,
+	 * the command line included, a table is built when something asks for
+	 * it -- installing does.
 	 *
 	 * @return bool
 	 * @since 1.0.0
 	 */
 	public static function eager(): bool {
-		return wp_doing_cron() || 'cli' === PHP_SAPI;
+		return wp_doing_cron();
 	}
 
 	/**
