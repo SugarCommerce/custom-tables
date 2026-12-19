@@ -3,7 +3,7 @@
   "description": "Custom database tables for WordPress plugins, built on BerlinDB.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/data",
+  "homepage": "https://github.com/SugarCommerce/data",
   "authors": [
     {
       "name": "David Sherlock",
@@ -62,7 +62,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/data/issues",
-    "source": "https://github.com/sugarcommerce/data"
+    "issues": "https://github.com/SugarCommerce/data/issues",
+    "source": "https://github.com/SugarCommerce/data"
   }
 }
