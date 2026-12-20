@@ -196,8 +196,9 @@ final class Distinct {
 		$values[] = $column;
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built from literals just above; kept just below.
-		$found  = (array) $wpdb->get_col( $wpdb->prepare( $query, $values ) );
-		$values = array_values( array_filter( array_map( 'strval', $found ) ) );
+		$found = (array) $wpdb->get_col( $wpdb->prepare( $query, $values ) );
+		// "" is no value; "0" is one, as added() has it.
+		$values = array_values( array_filter( array_map( 'strval', $found ), static fn( string $value ): bool => '' !== $value ) );
 
 		// A read that failed is not a list: it is worked out again next time.
 		if ( '' === (string) $wpdb->last_error ) {

@@ -142,6 +142,19 @@ final class DistinctTest extends TestCase {
 	}
 
 	/**
+	 * A value of "0" is a value: reading the table keeps it, as adding a
+	 * row does.
+	 *
+	 * @return void
+	 */
+	public function test_a_value_of_0_is_listed(): void {
+		$this->unseen( '0' );
+		$this->unseen( 'GBP' );
+
+		$this->assertSame( [ '0', 'GBP' ], $this->currencies()->get() );
+	}
+
+	/**
 	 * A new row with a value the list lacks puts it in, in order, without
 	 * reading the table.
 	 *
